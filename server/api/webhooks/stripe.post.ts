@@ -81,8 +81,21 @@ async function handleCheckoutCompleted(
   // Stripe shipping shape has shifted across API versions; read defensively.
   const s = session as any
   const shippingDetails = s.shipping_details ?? s.collected_information?.shipping_details ?? null
+  // Stripe's shipping form has a single free-text "Full name" field, and some
+  // customers type only a first name ("Madis"). The cardholder name on
+  // customer_details is often fuller — but it can be a different person
+  // (gifts), so only use it when it extends the shipping name: same first
+  // word, more words ("Madis" -> "Madis Jones").
+  const shippingName = shippingDetails?.name?.trim() || null
+  const billingName = session.customer_details?.name?.trim() || null
+  const words = (n: string | null) => (n ? n.toLowerCase().split(/\s+/) : [])
+  const billingExtendsShipping =
+    !!shippingName &&
+    words(billingName).length > words(shippingName).length &&
+    words(billingName)[0] === words(shippingName)[0]
+  const bestName = billingExtendsShipping ? billingName : shippingName
   const shipping: ShippingInfo = {
-    name: shippingDetails?.name ?? session.customer_details?.name ?? null,
+    name: bestName ?? billingName,
     email: session.customer_details?.email ?? null,
     address: shippingDetails?.address ?? session.customer_details?.address ?? null,
   }
@@ -103,7 +116,9 @@ async function handleCheckoutCompleted(
       status: 'confirmed',
       stripe_payment_intent_id: paymentIntentId,
       guest_email: shipping.email,
-      shipping_address: shippingDetails ?? session.customer_details ?? null,
+      shipping_address: shippingDetails
+        ? { ...shippingDetails, name: shipping.name }
+        : (session.customer_details ?? null),
       total: session.amount_total ?? undefined,
       tax_amount: session.total_details?.amount_tax ?? 0,
     })
