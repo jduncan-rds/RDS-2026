@@ -52,6 +52,14 @@ export default defineNuxtConfig({
       exclude: [],
       saveRedirectToCookie: true,
     },
+    // Stay signed in for 30 days since the last visit (module default is 8
+    // hours). Mainly so the family can bookmark /admin without re-signing in
+    // daily; applies to customer accounts too.
+    cookieOptions: {
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: 'lax',
+      secure: true,
+    },
   },
   runtimeConfig: {
     sanityApiToken: process.env.SANITY_API_TOKEN,
