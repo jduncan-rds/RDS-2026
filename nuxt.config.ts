@@ -48,7 +48,7 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/login',
       callback: '/confirm',
-      include: ['/account(/.*)?'],
+      include: ['/account(/.*)?', '/admin(/.*)?'],
       exclude: [],
       saveRedirectToCookie: true,
     },
@@ -69,6 +69,18 @@ export default defineNuxtConfig({
     resendApiKey: process.env.RESEND_API_KEY,
     resendFromEmail: process.env.RESEND_FROM_EMAIL,
     resendFromEmailOrders: process.env.RESEND_FROM_EMAIL_ORDERS,
+    // Admin dashboard (/admin). Comma-separated list of emails allowed in;
+    // each must belong to a confirmed site account. Empty = nobody.
+    adminEmails: process.env.ADMIN_EMAILS,
+    // Which calendar day "today" means on the dashboard.
+    adminTimezone: process.env.ADMIN_TIMEZONE ?? 'America/Denver',
+    // Read-only Gmail access for the dashboard's "Emails today" panel. Get the
+    // refresh token once with `npx tsx scripts/gmail-auth.ts`. Unset = panel
+    // shows "not connected".
+    gmailClientId: process.env.GMAIL_CLIENT_ID,
+    gmailClientSecret: process.env.GMAIL_CLIENT_SECRET,
+    gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN,
+    gmailMailbox: process.env.GMAIL_MAILBOX ?? 'contact@robertduncanfineart.com',
     public: {
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
       supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
