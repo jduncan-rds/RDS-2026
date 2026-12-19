@@ -24,6 +24,9 @@ function productLink(item: { artworkSlug: string; mediaType: string }) {
   return type ? `/shop/${item.artworkSlug}?type=${type}` : `/shop/${item.artworkSlug}`
 }
 
+// Christmas delivery cutoff notice — shown through Dec 25, 2026, then hidden.
+const showHolidayNotice = new Date() < new Date('2026-12-26T00:00:00')
+
 const isCheckingOut = ref(false)
 const checkoutError = ref<string | null>(null)
 
@@ -218,6 +221,17 @@ useSeoMeta({ title: 'Cart — Robert Duncan Fine Art' })
       <!-- Order summary -->
       <div class="lg:sticky lg:top-28 border border-brown/10 p-6">
         <h2 class="font-ui text-xs tracking-widest uppercase text-brown/60 mb-6">Order Summary</h2>
+
+        <!-- Seasonal notice: hides itself automatically after Christmas. -->
+        <div
+          v-if="showHolidayNotice"
+          class="mb-6 p-4 border border-rust/40 bg-rust/5"
+        >
+          <p class="font-ui text-xs tracking-widest uppercase text-rust mb-1">Holiday Shipping</p>
+          <p class="font-body text-sm text-brown">
+            We can no longer guarantee that orders will arrive before Christmas.
+          </p>
+        </div>
 
         <div class="flex justify-between mb-2">
           <span class="font-body text-brown/70">Subtotal</span>
